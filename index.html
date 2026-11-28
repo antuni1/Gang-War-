@@ -4,13 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GANG WAR</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:#fff;text-align:center;background:linear-gradient(#000c,#000e),url("ghost.jpg") center/cover fixed,#080808}
-.container{width:92%;max-width:560px;margin:28px auto;padding:24px;background:#101010ed;border:2px solid #b00000;border-radius:18px;box-shadow:0 0 25px #790000}
+body{
+ margin:0;min-height:100vh;font-family:Arial,sans-serif;
+ color:#fff;text-align:center;
+ background:linear-gradient(#000c,#000e),url("ghost.jpg") center/cover fixed,#080808
+}
+.container{
+ width:92%;max-width:560px;margin:28px auto;padding:24px;
+ background:#101010ed;border:2px solid #b00000;border-radius:18px;
+ box-shadow:0 0 25px #790000
+}
 h1{color:#ff2424;font-size:42px;letter-spacing:4px;margin:5px}
 .subtitle{color:#bbb}
-button{background:#bd0000;color:white;border:0;border-radius:8px;padding:13px 18px;margin:7px;font-size:16px;font-weight:bold;cursor:pointer}
+button{
+ background:#bd0000;color:white;border:0;border-radius:8px;
+ padding:13px 18px;margin:7px;font-size:16px;font-weight:bold;cursor:pointer
+}
 button:hover{background:#ed0000}
 button:disabled{opacity:.45;cursor:not-allowed}
 .roles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
@@ -19,7 +31,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .role p{font-size:13px;color:#bbb}
 #timer{font-size:30px;color:#ff3333;font-weight:bold}
 #word{font-size:40px;letter-spacing:8px;color:#ff3030;font-weight:bold;margin:20px}
-input{width:85%;padding:14px;margin:12px 0;border:2px solid #b00000;border-radius:8px;background:#111;color:white;font-size:20px;text-align:center;text-transform:uppercase}
+input{
+ width:85%;padding:14px;margin:12px 0;border:2px solid #b00000;
+ border-radius:8px;background:#111;color:white;font-size:20px;
+ text-align:center;text-transform:uppercase
+}
 #message{min-height:30px;font-size:18px;color:#ff4545}
 #wordList{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:18px}
 .word-chip{background:#292929;padding:7px 10px;border-radius:5px;color:#aaa}
@@ -28,90 +44,129 @@ input{width:85%;padding:14px;margin:12px 0;border:2px solid #b00000;border-radiu
 .small{color:#888;font-size:12px;margin-top:25px}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <h1>GANG WAR</h1>
 <p class="subtitle">THE WORD CHALLENGE</p>
 
 <section id="menu">
-  <p>CHOOSE YOUR GAME MODE</p>
-  <div class="roles">
-    <div class="role">
-      <h2>GUEST</h2>
-      <p>LEFT SIDE</p>
-      <p>24-hour lock after losing</p>
-      <button onclick="startAsGuest()">PLAY AS GUEST</button>
-    </div>
-    <div class="role">
-      <h2>ANTHONY</h2>
-      <p>RIGHT SIDE</p>
-      <p>Can play again after losing</p>
-      <button onclick="ownerLogin()">ANTHONY</button>
-    </div>
-  </div>
-  <div id="guestLock" class="hidden">
-    <h2>GUEST MODE LOCKED</h2>
-    <p>You can play again when the timer ends.</p>
-    <div id="lockTimer">24:00:00</div>
-  </div>
+<p>CHOOSE YOUR GAME MODE</p>
+
+<div class="roles">
+<div class="role">
+<h2>GUEST</h2>
+<p>LEFT SIDE</p>
+<p>24-hour lock after losing</p>
+<button onclick="startAsGuest()">PLAY AS GUEST</button>
+</div>
+
+<div class="role">
+<h2>ANTHONY</h2>
+<p>RIGHT SIDE</p>
+<p>Can play again after losing</p>
+<button onclick="ownerLogin()">ANTHONY</button>
+</div>
+</div>
+
+<div id="guestLock" class="hidden">
+<h2>GUEST MODE LOCKED</h2>
+<p>You can play again when the timer ends.</p>
+<div id="lockTimer">24:00:00</div>
+</div>
 </section>
 
 <section id="game" class="hidden">
-  <p id="modeLabel">GUEST MODE</p>
-  <div id="timer">20</div>
-  <p id="progress">Words: 0 / 15</p>
-  <div id="word">READY?</div>
-  <input id="answer" type="text" placeholder="TYPE THE WORD" autocomplete="off" disabled>
-  <br>
-  <button id="startButton" onclick="startGame()">START GAME</button>
-  <button onclick="backToMenu()">MAIN MENU</button>
-  <div id="message"></div>
-  <div id="wordList"></div>
+<p id="modeLabel">GUEST MODE</p>
+<div id="timer">20</div>
+<p id="progress">Words: 0 / 15</p>
+<div id="word">READY?</div>
+
+<input id="answer" type="text" placeholder="TYPE THE WORD"
+autocomplete="off" disabled>
+
+<br>
+<button onclick="startGame()">START GAME</button>
+<button onclick="backToMenu()">MAIN MENU</button>
+
+<div id="message"></div>
+<div id="wordList"></div>
 </section>
+
 <p class="small">GANG WAR - WORD CHALLENGE</p>
 </div>
 
 <script>
-/* Front-end demo only: a password stored in HTML is visible to anyone inspecting the page.
-   For real owner-only access, use server-side authentication. */
 const OWNER_PASSWORD = "Mafia - Machado101";
 const LOCK_KEY = "gangWarGuestLock";
 const LOCK_DURATION = 24 * 60 * 60 * 1000;
+
 const WORD_POOL = [
- "CAT","DOG","SUN","RED","BOX","RUN","FUN","HAT","BAT","CUP",
- "CAR","BUS","SKY","SEA","MAP","KEY","FOX","PEN","BED","BIG",
- "TOP","WIN","HOT","ICE","JAM","ANT","OWL","EGG","ARM","LEG",
- "LIP","NET","POT","RAT","ZIP","BOOK","TREE","FISH","MOON","STAR"
+"CAT","DOG","SUN","RED","BOX","RUN","FUN","HAT","BAT","CUP",
+"CAR","BUS","SKY","SEA","MAP","KEY","FOX","PEN","BED","BIG",
+"TOP","WIN","HOT","ICE","JAM","ANT","OWL","EGG","ARM","LEG",
+"LIP","NET","POT","RAT","ZIP","BOOK","TREE","FISH","MOON","STAR"
 ];
-let mode = "guest", words = [], currentIndex = 0, timeLeft = 20;
-let timerInterval = null, gameActive = false, audioContext = null;
+
+let mode = "guest";
+let words = [];
+let currentIndex = 0;
+let timeLeft = 20;
+let timerInterval = null;
+let gameActive = false;
+let audioContext = null;
+let warningInterval = null;
+let warningTimeout = null;
 
 const $ = id => document.getElementById(id);
-function remaining(){return Math.max(0, Number(localStorage.getItem(LOCK_KEY)||0)-Date.now());}
+
+function remaining(){
+ return Math.max(0,Number(localStorage.getItem(LOCK_KEY)||0)-Date.now());
+}
+
 function fmt(ms){
- const s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), r=s%60;
+ const s=Math.ceil(ms/1000);
+ const h=Math.floor(s/3600);
+ const m=Math.floor(s%3600/60);
+ const r=s%60;
  return [h,m,r].map(x=>String(x).padStart(2,"0")).join(":");
 }
+
 function updateLock(){
  const left=remaining();
  $("guestLock").classList.toggle("hidden",left<=0);
  if(left>0)$("lockTimer").textContent=fmt(left);
 }
+
 setInterval(updateLock,1000);
 window.addEventListener("pageshow",updateLock);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateLock();});
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden)updateLock();
+});
 updateLock();
 
 function startAsGuest(){
- if(remaining()>0){updateLock();return;}
- mode="guest"; enterGame();
+ if(remaining()>0){
+  updateLock();
+  return;
+ }
+ mode="guest";
+ enterGame();
 }
+
 function ownerLogin(){
  const pass=prompt("Enter owner password:");
  if(pass===null)return;
- if(pass===OWNER_PASSWORD){mode="owner";enterGame();}
- else alert("Wrong password!");
+
+ if(pass===OWNER_PASSWORD){
+  mode="owner";
+  enterGame();
+ }else{
+  alert("Wrong password!");
+ }
 }
+
 function enterGame(){
  $("menu").classList.add("hidden");
  $("game").classList.remove("hidden");
@@ -119,89 +174,143 @@ function enterGame(){
  $("message").textContent="";
  startGame();
 }
+
 function backToMenu(){
  stopWarningSound();
- clearInterval(timerInterval);gameActive=false;
+ clearInterval(timerInterval);
+ gameActive=false;
  $("answer").disabled=true;
  $("game").classList.add("hidden");
  $("menu").classList.remove("hidden");
  updateLock();
 }
+
 function prepareAudio(){
  const AC=window.AudioContext||window.webkitAudioContext;
  if(AC&&!audioContext)audioContext=new AC();
  if(audioContext&&audioContext.state==="suspended")audioContext.resume();
 }
-let warningInterval = null;
-let warningTimeout = null;
 
 function stopWarningSound(){
- if(warningInterval) clearInterval(warningInterval);
- if(warningTimeout) clearTimeout(warningTimeout);
- warningInterval = null;
- warningTimeout = null;
+ if(warningInterval)clearInterval(warningInterval);
+ if(warningTimeout)clearTimeout(warningTimeout);
+ warningInterval=null;
+ warningTimeout=null;
 }
 
 function beep(){
  stopWarningSound();
- if(!audioContext) return;
+ if(!audioContext)return;
 
- const oneBeep = () => {
-  const o = audioContext.createOscillator();
-  const g = audioContext.createGain();
+ const oneBeep=()=>{
+  const o=audioContext.createOscillator();
+  const g=audioContext.createGain();
+
   o.connect(g);
   g.connect(audioContext.destination);
-  o.type = "square";
-  o.frequency.setValueAtTime(780, audioContext.currentTime);
-  o.frequency.setValueAtTime(430, audioContext.currentTime + 0.18);
-  g.gain.setValueAtTime(0.16, audioContext.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.38);
+  o.type="square";
+  o.frequency.setValueAtTime(780,audioContext.currentTime);
+  o.frequency.setValueAtTime(430,audioContext.currentTime+0.18);
+  g.gain.setValueAtTime(0.16,audioContext.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,audioContext.currentTime+0.38);
+
   o.start();
-  o.stop(audioContext.currentTime + 0.4);
+  o.stop(audioContext.currentTime+0.4);
  };
 
  oneBeep();
- warningInterval = setInterval(oneBeep, 850);
- warningTimeout = setTimeout(stopWarningSound, 16000);
+ warningInterval=setInterval(oneBeep,850);
+ warningTimeout=setTimeout(stopWarningSound,16000);
 }
 
 function speak(text){
  if(!("speechSynthesis" in window))return;
  speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u);
+
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang="en-US";
+ u.rate=0.9;
+ speechSynthesis.speak(u);
 }
+
 function startGame(){
  stopWarningSound();
- if(mode==="guest"&&remaining()>0){backToMenu();return;}
- prepareAudio();clearInterval(timerInterval);
+
+ if(mode==="guest"&&remaining()>0){
+  backToMenu();
+  return;
+ }
+
+ prepareAudio();
+ clearInterval(timerInterval);
+
  words=[...WORD_POOL].sort(()=>Math.random()-.5).slice(0,15);
- currentIndex=0;timeLeft=20;gameActive=true;
- $("message").textContent="";$("answer").disabled=false;$("answer").value="";
- $("answer").focus();$("timer").textContent=timeLeft;
+ currentIndex=0;
+ timeLeft=20;
+ gameActive=true;
+
+ $("message").textContent="";
+ $("answer").disabled=false;
+ $("answer").value="";
+ $("answer").focus();
+ $("timer").textContent=timeLeft;
  $("progress").textContent="Words: 0 / 15";
- $("wordList").innerHTML=words.map((w,i)=>`<span class="word-chip" id="chip-${i}">${w}</span>`).join("");
+
+ $("wordList").innerHTML=words.map((w,i)=>
+  `<span class="word-chip" id="chip-${i}">${w}</span>`
+ ).join("");
+
  showWord();
- timerInterval=setInterval(()=>{timeLeft--;$("timer").textContent=timeLeft;if(timeLeft<=0)loseGame();},1000);
+
+ timerInterval=setInterval(()=>{
+  timeLeft--;
+  $("timer").textContent=timeLeft;
+  if(timeLeft<=0)loseGame();
+ },1000);
 }
-function showWord(){$("word").textContent=words[currentIndex]||"DONE";}
+
+function showWord(){
+ $("word").textContent=words[currentIndex]||"DONE";
+}
+
 $("answer").addEventListener("input",()=>{
  if(!gameActive)return;
+
  if($("answer").value.trim().toUpperCase()===words[currentIndex]){
-  $("chip-"+currentIndex).classList.add("done");currentIndex++;$("answer").value="";
+  $("chip-"+currentIndex).classList.add("done");
+  currentIndex++;
+  $("answer").value="";
+
   $("progress").textContent=`Words: ${currentIndex} / ${words.length}`;
-  if(currentIndex===words.length)winGame();else showWord();
+
+  if(currentIndex===words.length){
+   winGame();
+  }else{
+   showWord();
+  }
  }
 });
+
 function winGame(){
- gameActive=false;clearInterval(timerInterval);$("answer").disabled=true;
- $("word").textContent="YOU WIN!";$("message").textContent="Congratulations! You won!";
+ gameActive=false;
+ clearInterval(timerInterval);
+ $("answer").disabled=true;
+ $("word").textContent="YOU WIN!";
+ $("message").textContent="Congratulations! You won!";
  speak("Congratulations! You won!");
 }
+
 function loseGame(){
  if(!gameActive)return;
- gameActive=false;clearInterval(timerInterval);$("answer").disabled=true;
- $("word").textContent="YOU LOST!";$("message").textContent="Warning! You lost!";
- beep();speak("Warning! You lost!");
+
+ gameActive=false;
+ clearInterval(timerInterval);
+ $("answer").disabled=true;
+ $("word").textContent="YOU LOST!";
+
+ beep();
+ speak("Warning! You lost!");
+
  if(mode==="guest"){
   localStorage.setItem(LOCK_KEY,String(Date.now()+LOCK_DURATION));
   $("message").textContent="Warning! You lost! Guest mode locked for 24 hours.";
