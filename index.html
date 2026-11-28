@@ -23,24 +23,25 @@ body {
   justify-content: center;
   align-items: center;
   padding: 15px;
-  overflow-x: hidden;
 }
 
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.68);
-  z-index: -1;
+  background: rgba(0,0,0,.75);
+  z-index: 0;
 }
 
 .screen {
+  position: relative;
+  z-index: 1;
   display: none;
   width: 100%;
   max-width: 600px;
   text-align: center;
-  background: rgba(0,0,0,.65);
-  border: 1px solid rgba(255,255,255,.15);
+  background: rgba(0,0,0,.78);
+  border: 1px solid #444;
   border-radius: 15px;
   padding: 25px 15px;
   backdrop-filter: blur(5px);
@@ -62,6 +63,7 @@ body::before {
 .tagline {
   color: #ccc;
   margin-bottom: 30px;
+  font-size: .95rem;
 }
 
 .btn {
@@ -193,6 +195,7 @@ body::before {
 #hidden-input {
   position: fixed;
   top: -100px;
+  left: -100px;
   opacity: 0;
   font-size: 16px;
 }
@@ -223,6 +226,8 @@ body::before {
 
 <body>
 
+<!-- HOME -->
+
 <div id="landing" class="screen active">
 
   <div class="logo">GANG WAR</div>
@@ -246,6 +251,8 @@ body::before {
 
 </div>
 
+<!-- GAME -->
+
 <div id="game" class="screen">
 
   <div class="top-bar">
@@ -268,6 +275,8 @@ body::before {
 
 </div>
 
+<!-- RESULTS -->
+
 <div id="end" class="screen">
 
   <h2 id="end-title"></h2>
@@ -282,55 +291,46 @@ body::before {
 
 <script>
 
-// RANDOM ENGLISH WORDS
+// ENGLISH WORDS
 const WORD_POOL = [
-"CAT","DOG","SUN","CAR","BOX",
-"RED","SKY","KEY","MAP","PEN",
-"RUN","FUN","BAT","HAT","CUP",
-"BUS","FOX","PIG","COW","ANT",
-"BEE","OWL","EGG","ICE","HOT",
-"TOP","WIN","BIG","SAD","MAD",
-"JAM","ZIP","NET","WEB","LOG",
-"PAN","POT","BED","LEG","ARM",
-"EYE","EAR","LIP","TOE","BAG",
-"CAP","CAN","JAR","VAN","JET",
-"SEA","OAK","ASH","RAT","RAM",
-"APE","EMU","HEN","ROD","PIN"
+  "CAT","DOG","SUN","CAR","BOX",
+  "KEY","RUN","RED","SKY","MAP",
+  "PEN","HAT","CUP","BAT","FOX",
+  "BUS","PIG","COW","ANT","BEE",
+  "OWL","EGG","ICE","HOT","TOP",
+  "WIN","BIG","SAD","MAD","JAM",
+  "ZIP","NET","WEB","LOG","PAN",
+  "POT","BED","LEG","ARM","EYE",
+  "EAR","LIP","TOE","BAG","CAP",
+  "CAN","JAR","VAN","JET","SEA",
+  "OAK","ASH","RAT","RAM","APE",
+  "HEN","ROD","PIN","SUN","FUN",
+  "FOX","BOX","MUD","CUP","PUP",
+  "DIG","HOP","SIT","RUN","GET",
+  "SET","LET","NEW","OLD","DRY"
 ];
-
-let WORDS = [];
 
 const LOCK_KEY = "gangWarLock";
 const LOCK_DURATION = 24 * 60 * 60 * 1000;
 
+let WORDS = [];
 let currentWordIndex = 0;
 let currentLetterIndex = 0;
 let timeLeft = 20;
 let timerInterval = null;
 let gameActive = false;
 
-const gridContainer =
-document.getElementById("grid-container");
+const gridContainer = document.getElementById("grid-container");
+const wordsList = document.getElementById("words-list");
+const timerEl = document.getElementById("timer");
+const progressEl = document.getElementById("progress");
+const currentWordEl = document.getElementById("current-word");
+const hiddenInput = document.getElementById("hidden-input");
 
-const wordsList =
-document.getElementById("words-list");
-
-const timerEl =
-document.getElementById("timer");
-
-const progressEl =
-document.getElementById("progress");
-
-const currentWordEl =
-document.getElementById("current-word");
-
-const hiddenInput =
-document.getElementById("hidden-input");
+// LOCK SYSTEM
 
 function getRemainingTime() {
-  const lockUntil =
-    Number(localStorage.getItem(LOCK_KEY) || 0);
-
+  const lockUntil = Number(localStorage.getItem(LOCK_KEY) || 0);
   return Math.max(0, lockUntil - Date.now());
 }
 
@@ -342,6 +342,8 @@ function formatRemaining(ms) {
   return `${hours}h ${minutes}m ${seconds}s`;
 }
 
+// SCREEN CONTROL
+
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => {
     s.classList.remove("active");
@@ -350,23 +352,30 @@ function showScreen(id) {
   document.getElementById(id).classList.add("active");
 }
 
-function getRandomWords() {
-  const shuffled = [...WORD_POOL]
-    .sort(() => Math.random() - 0.5);
+// RANDOM WORDS
 
-  return shuffled.slice(0,15);
+function getRandomWords() {
+  const shuffled = [...WORD_POOL];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  return shuffled.slice(0, 15);
 }
+
+// CREATE GRID
 
 function createGrid() {
   gridContainer.innerHTML = "";
 
-  WORDS.forEach((word,i) => {
+  WORDS.forEach((word, i) => {
     const row = document.createElement("div");
-
     row.className = "row";
     row.id = "row-" + i;
 
-    for(let j=0;j<3;j++) {
+    for (let j = 0; j < 3; j++) {
       const square = document.createElement("span");
 
       square.className = "square";
@@ -379,44 +388,45 @@ function createGrid() {
   });
 }
 
+// WORD LIST
+
 function renderWordsList() {
   wordsList.innerHTML = "";
 
-  WORDS.forEach((word,i) => {
+  WORDS.forEach((word, i) => {
     const span = document.createElement("span");
 
     span.className = "word-item";
 
-    if(i === currentWordIndex)
+    if (i === currentWordIndex) {
       span.classList.add("active");
+    }
 
-    if(i < currentWordIndex)
+    if (i < currentWordIndex) {
       span.classList.add("done");
+    }
 
     span.textContent = word;
-
     wordsList.appendChild(span);
   });
 }
 
 function updateActiveRow() {
-  document.querySelectorAll(".row").forEach((row,i) => {
-    row.classList.toggle(
-      "active",
-      i === currentWordIndex
-    );
+  document.querySelectorAll(".row").forEach((row, i) => {
+    row.classList.toggle("active", i === currentWordIndex);
   });
 }
 
 function updateCurrentWordDisplay() {
-  currentWordEl.textContent =
-    WORDS[currentWordIndex] || "";
+  currentWordEl.textContent = WORDS[currentWordIndex] || "";
 }
 
-function startGame() {
+// START GAME
 
-  if(getRemainingTime() > 0) {
+function startGame() {
+  if (getRemainingTime() > 0) {
     updateLockDisplay();
+    showScreen("landing");
     return;
   }
 
@@ -444,51 +454,42 @@ function startGame() {
   clearInterval(timerInterval);
 
   timerInterval = setInterval(() => {
-
     timeLeft--;
-
     timerEl.textContent = timeLeft;
 
-    if(timeLeft <= 0) {
+    if (timeLeft <= 0) {
       loseGame();
     }
-
-  },1000);
+  }, 1000);
 }
 
-function handleChar(char) {
+// CHECK LETTERS
 
-  if(!gameActive) return;
+function handleChar(char) {
+  if (!gameActive) return;
 
   char = char.toUpperCase();
 
-  const targetWord =
-    WORDS[currentWordIndex];
+  const targetWord = WORDS[currentWordIndex];
+  const targetChar = targetWord[currentLetterIndex];
 
-  const targetChar =
-    targetWord[currentLetterIndex];
-
-  if(char === targetChar) {
-
-    const square =
-      document.getElementById(
-        `square-${currentWordIndex}-${currentLetterIndex}`
-      );
+  if (char === targetChar) {
+    const square = document.getElementById(
+      `square-${currentWordIndex}-${currentLetterIndex}`
+    );
 
     square.textContent = char;
     square.classList.add("filled");
 
     currentLetterIndex++;
 
-    if(currentLetterIndex >= 3) {
-
+    if (currentLetterIndex >= 3) {
       currentWordIndex++;
       currentLetterIndex = 0;
 
-      progressEl.textContent =
-        `${currentWordIndex} / 15`;
+      progressEl.textContent = `${currentWordIndex} / 15`;
 
-      if(currentWordIndex >= 15) {
+      if (currentWordIndex >= 15) {
         winGame();
         return;
       }
@@ -497,115 +498,91 @@ function handleChar(char) {
       renderWordsList();
       updateCurrentWordDisplay();
     }
-
   } else {
-
-    const square =
-      document.getElementById(
-        `square-${currentWordIndex}-${currentLetterIndex}`
-      );
+    const square = document.getElementById(
+      `square-${currentWordIndex}-${currentLetterIndex}`
+    );
 
     square.classList.add("wrong");
 
     setTimeout(() => {
       square.classList.remove("wrong");
-    },200);
+    }, 200);
   }
 }
 
+// KEYBOARD INPUT
+
 hiddenInput.addEventListener("input", e => {
+  if (!gameActive) return;
 
-  if(!gameActive) return;
+  const value = e.target.value;
 
-  const val = e.target.value;
-
-  if(val.length > 0) {
-
-    const char = val[val.length - 1];
+  if (value.length > 0) {
+    const char = value[value.length - 1];
 
     e.target.value = "";
 
-    handleChar(char);
+    if (/^[a-zA-Z]$/.test(char)) {
+      handleChar(char);
+    }
   }
 });
 
-document.getElementById("game")
-.addEventListener("click", () => {
-  if(gameActive) hiddenInput.focus();
+document.getElementById("game").addEventListener("click", () => {
+  if (gameActive) hiddenInput.focus();
 });
 
+// WIN
+
 function winGame() {
-
   gameActive = false;
-
   clearInterval(timerInterval);
 
   showScreen("end");
 
-  document.getElementById("end-title").textContent =
-    "YOU WIN!";
-
-  document.getElementById("end-title").className =
-    "win";
+  document.getElementById("end-title").textContent = "YOU WIN!";
+  document.getElementById("end-title").className = "win";
 
   document.getElementById("end-sub").textContent =
     "YOU COMPLETED ALL 15 WORDS. WELL DONE!";
 
-  document.getElementById("replay-btn").disabled =
-    false;
-
-  document.getElementById("replay-btn").textContent =
-    "PLAY AGAIN";
+  document.getElementById("replay-btn").disabled = false;
+  document.getElementById("replay-btn").textContent = "PLAY AGAIN";
 }
 
-function loseGame() {
+// LOSE
 
-  if(!gameActive) return;
+function loseGame() {
+  if (!gameActive) return;
 
   gameActive = false;
-
   clearInterval(timerInterval);
 
-  const lockUntil =
-    Date.now() + LOCK_DURATION;
+  const lockUntil = Date.now() + LOCK_DURATION;
 
-  localStorage.setItem(
-    LOCK_KEY,
-    String(lockUntil)
-  );
+  localStorage.setItem(LOCK_KEY, String(lockUntil));
 
   showScreen("end");
 
-  document.getElementById("end-title").textContent =
-    "YOU LOSE!";
-
-  document.getElementById("end-title").className =
-    "lose";
+  document.getElementById("end-title").textContent = "YOU LOSE!";
+  document.getElementById("end-title").className = "lose";
 
   updateLockDisplay();
 }
 
-function updateLockDisplay() {
+// UPDATE LOCK TIMER
 
+function updateLockDisplay() {
   const remaining = getRemainingTime();
 
-  const msg =
-    document.getElementById("permission-msg");
+  const msg = document.getElementById("permission-msg");
+  const startBtn = document.getElementById("start-btn");
+  const replayBtn = document.getElementById("replay-btn");
+  const endSub = document.getElementById("end-sub");
 
-  const startBtn =
-    document.getElementById("start-btn");
-
-  const replayBtn =
-    document.getElementById("replay-btn");
-
-  const endSub =
-    document.getElementById("end-sub");
-
-  if(remaining > 0) {
-
-    const text =
-      "GAME LOCKED · TIME LEFT: " +
-      formatRemaining(remaining);
+  if (remaining > 0) {
+    const text = "GAME LOCKED · TIME LEFT: " + formatRemaining(remaining);
 
     msg.textContent = text;
 
@@ -615,12 +592,11 @@ function updateLockDisplay() {
     replayBtn.disabled = true;
     replayBtn.textContent = "GAME LOCKED";
 
-    if(document.getElementById("end").classList.contains("active")) {
+    if (document.getElementById("end").classList.contains("active")) {
       endSub.textContent = text;
     }
 
   } else {
-
     msg.textContent = "";
 
     startBtn.disabled = false;
@@ -629,40 +605,30 @@ function updateLockDisplay() {
     replayBtn.disabled = false;
     replayBtn.textContent = "PLAY AGAIN";
 
-    if(document.getElementById("end").classList.contains("active")) {
-      endSub.textContent =
-        "TIME IS UP! YOU CAN PLAY AGAIN.";
+    if (document.getElementById("end").classList.contains("active")) {
+      endSub.textContent = "TIME IS UP! YOU CAN PLAY AGAIN.";
     }
   }
 }
 
-document.getElementById("start-btn")
-.addEventListener("click",startGame);
+// BUTTONS
 
-document.getElementById("replay-btn")
-.addEventListener("click",startGame);
+document.getElementById("start-btn").addEventListener("click", startGame);
 
-// UPDATE LOCK TIMER
-setInterval(updateLockDisplay,1000);
+document.getElementById("replay-btn").addEventListener("click", startGame);
 
-document.addEventListener(
-  "visibilitychange",
-  updateLockDisplay
-);
+// UPDATE TIMER EVERY SECOND
 
-window.addEventListener(
-  "pageshow",
-  updateLockDisplay
-);
+setInterval(updateLockDisplay, 1000);
 
-window.addEventListener(
-  "focus",
-  updateLockDisplay
-);
+document.addEventListener("visibilitychange", updateLockDisplay);
+window.addEventListener("pageshow", updateLockDisplay);
+window.addEventListener("focus", updateLockDisplay);
+
+// INITIAL CHECK
 
 updateLockDisplay();
 
 </script>
-
 </body>
 </html>
