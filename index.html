@@ -7,628 +7,412 @@
 <title>GANG WAR</title>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
+* { box-sizing: border-box; }
 
 body {
-  font-family: Arial, sans-serif;
-  background: #000 url("ghost.jpg") center center / cover fixed no-repeat;
-  color: white;
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 15px;
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    text-align: center;
+    background:
+      linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,.9)),
+      url("ghost.jpg") center/cover fixed;
+    background-color: #080808;
 }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.75);
-  z-index: 0;
+.container {
+    width: 92%;
+    max-width: 550px;
+    margin: 35px auto;
+    padding: 25px;
+    background: rgba(15,15,15,.92);
+    border: 2px solid #b00000;
+    border-radius: 18px;
+    box-shadow: 0 0 25px #790000;
 }
 
-.screen {
-  position: relative;
-  z-index: 1;
-  display: none;
-  width: 100%;
-  max-width: 600px;
-  text-align: center;
-  background: rgba(0,0,0,.78);
-  border: 1px solid #444;
-  border-radius: 15px;
-  padding: 25px 15px;
-  backdrop-filter: blur(5px);
+h1 {
+    color: #ff2424;
+    font-size: 42px;
+    letter-spacing: 4px;
+    margin-bottom: 5px;
 }
 
-.screen.active {
-  display: block;
+.subtitle { color: #bbb; }
+
+button {
+    background: #c00000;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 22px;
+    margin: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
 }
 
-.logo {
-  font-size: clamp(2.5rem, 10vw, 4rem);
-  font-weight: 900;
-  color: #ff2020;
-  text-shadow: 0 0 25px red;
-  margin-bottom: 12px;
-  letter-spacing: 3px;
+button:hover { background: #f00000; }
+
+input {
+    width: 85%;
+    padding: 14px;
+    margin: 12px 0;
+    border: 2px solid #b00000;
+    border-radius: 8px;
+    background: #111;
+    color: white;
+    font-size: 20px;
+    text-align: center;
+    text-transform: uppercase;
 }
 
-.tagline {
-  color: #ccc;
-  margin-bottom: 30px;
-  font-size: .95rem;
+#word {
+    font-size: 38px;
+    color: #ff3030;
+    letter-spacing: 8px;
+    font-weight: bold;
+    margin: 20px;
 }
 
-.btn {
-  padding: 15px 35px;
-  background: linear-gradient(135deg,#ff2929,#850000);
-  border: 2px solid #ff4444;
-  color: white;
-  border-radius: 8px;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 0 20px rgba(255,0,0,.4);
+#message {
+    min-height: 30px;
+    font-size: 18px;
+    color: #ff4545;
 }
 
-.btn:disabled {
-  opacity: .4;
-  cursor: not-allowed;
+#timer {
+    font-size: 28px;
+    color: #ff3333;
+    font-weight: bold;
 }
 
-.rules {
-  margin-top: 25px;
-  color: #aaa;
-  line-height: 2;
-  font-size: .9rem;
+#progress { color: #ccc; }
+
+#wordList {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 20px;
 }
 
-.msg {
-  color: #ffcc00;
-  margin-top: 15px;
-  line-height: 1.8;
+.word-chip {
+    background: #292929;
+    padding: 7px 10px;
+    border-radius: 5px;
+    color: #aaa;
 }
 
-.top-bar {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 20px;
+.word-chip.done {
+    background: #075c20;
+    color: white;
 }
 
-.timer {
-  font-size: 2.5rem;
-  color: #ff3030;
-  font-weight: 900;
-  text-shadow: 0 0 15px red;
-}
+#lockScreen { display: none; }
 
-.progress {
-  font-size: 1.1rem;
-  color: #ddd;
-  align-self: center;
+.small {
+    color: #888;
+    font-size: 12px;
+    margin-top: 25px;
 }
-
-.words-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin-bottom: 20px;
-}
-
-.word-item {
-  padding: 5px 9px;
-  background: #222;
-  color: #777;
-  border-radius: 5px;
-  font-size: .9rem;
-}
-
-.word-item.active {
-  background: #ffcc00;
-  color: black;
-  font-weight: bold;
-}
-
-.word-item.done {
-  background: #087b35;
-  color: white;
-}
-
-.grid-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  margin: 15px 0;
-}
-
-.row {
-  display: flex;
-  gap: 6px;
-  padding: 3px;
-}
-
-.row.active {
-  outline: 2px solid #ffcc00;
-  border-radius: 8px;
-}
-
-.square {
-  width: 48px;
-  height: 48px;
-  border: 2px solid #555;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
-  font-weight: bold;
-  background: rgba(0,0,0,.8);
-}
-
-.square.filled {
-  background: #b90000;
-  border-color: red;
-}
-
-.square.wrong {
-  background: #500;
-  border-color: red;
-}
-
-.current-word {
-  font-size: 2rem;
-  color: #ffcc00;
-  font-weight: 900;
-  margin: 20px 0;
-  letter-spacing: 5px;
-}
-
-#hidden-input {
-  position: fixed;
-  top: -100px;
-  left: -100px;
-  opacity: 0;
-  font-size: 16px;
-}
-
-#end-title {
-  font-size: 2.8rem;
-  margin-bottom: 15px;
-}
-
-.win {
-  color: #00ff77;
-  text-shadow: 0 0 20px #00ff77;
-}
-
-.lose {
-  color: #ff3030;
-  text-shadow: 0 0 20px red;
-}
-
-#end-sub {
-  color: #ffcc00;
-  line-height: 2;
-  margin-bottom: 25px;
-}
-
 </style>
 </head>
 
 <body>
+<div class="container">
 
-<!-- HOME -->
+    <h1>GANG WAR</h1>
+    <p class="subtitle">THE WORD CHALLENGE</p>
 
-<div id="landing" class="screen active">
+    <div id="lockScreen">
+        <h2>GAME LOCKED</h2>
+        <p>You lost! Please wait before playing again.</p>
+        <h2 id="lockTimer">24:00:00</h2>
+        <button onclick="ownerLogin()">OWNER LOGIN</button>
+    </div>
 
-  <div class="logo">GANG WAR</div>
+    <div id="gameScreen">
+        <p>Type all 15 words before time runs out!</p>
 
-  <div class="tagline">
-    15 WORDS · 3 LETTERS · 20 SECONDS
-  </div>
+        <div id="timer">20</div>
+        <p id="progress">Words: 0 / 15</p>
 
-  <button id="start-btn" class="btn">
-    START GAME
-  </button>
+        <div id="word">READY?</div>
 
-  <p id="permission-msg" class="msg"></p>
+        <input
+            id="answer"
+            type="text"
+            placeholder="TYPE THE WORD"
+            autocomplete="off"
+            disabled
+        >
 
-  <div class="rules">
-    TYPE 15 WORDS BEFORE TIME RUNS OUT.<br>
-    EVERY ROUND HAS RANDOM WORDS.<br>
-    LOSE AND WAIT 24 HOURS.<br>
-    GOOD LUCK.
-  </div>
+        <br>
 
-</div>
+        <button id="startButton" onclick="startGame()">START GAME</button>
+        <button id="ownerButton" onclick="ownerLogin()">OWNER LOGIN</button>
 
-<!-- GAME -->
+        <div id="message"></div>
+        <div id="wordList"></div>
+    </div>
 
-<div id="game" class="screen">
-
-  <div class="top-bar">
-    <div class="timer" id="timer">20</div>
-    <div class="progress" id="progress">0 / 15</div>
-  </div>
-
-  <div class="words-list" id="words-list"></div>
-
-  <div class="grid-container" id="grid-container"></div>
-
-  <div class="current-word" id="current-word"></div>
-
-  <input id="hidden-input"
-    type="text"
-    autocomplete="off"
-    autocorrect="off"
-    autocapitalize="off"
-    spellcheck="false">
-
-</div>
-
-<!-- RESULTS -->
-
-<div id="end" class="screen">
-
-  <h2 id="end-title"></h2>
-
-  <p id="end-sub"></p>
-
-  <button id="replay-btn" class="btn">
-    PLAY AGAIN
-  </button>
-
+    <p class="small">GANG WAR - WORD CHALLENGE</p>
 </div>
 
 <script>
-
-// ENGLISH WORDS
-const WORD_POOL = [
-  "CAT","DOG","SUN","CAR","BOX",
-  "KEY","RUN","RED","SKY","MAP",
-  "PEN","HAT","CUP","BAT","FOX",
-  "BUS","PIG","COW","ANT","BEE",
-  "OWL","EGG","ICE","HOT","TOP",
-  "WIN","BIG","SAD","MAD","JAM",
-  "ZIP","NET","WEB","LOG","PAN",
-  "POT","BED","LEG","ARM","EYE",
-  "EAR","LIP","TOE","BAG","CAP",
-  "CAN","JAR","VAN","JET","SEA",
-  "OAK","ASH","RAT","RAM","APE",
-  "HEN","ROD","PIN","SUN","FUN",
-  "FOX","BOX","MUD","CUP","PUP",
-  "DIG","HOP","SIT","RUN","GET",
-  "SET","LET","NEW","OLD","DRY"
-];
+// CHANGE THIS PASSWORD TO YOUR OWN PASSWORD
+const OWNER_PASSWORD = "CHANGE-ME-123";
 
 const LOCK_KEY = "gangWarLock";
 const LOCK_DURATION = 24 * 60 * 60 * 1000;
 
-let WORDS = [];
-let currentWordIndex = 0;
-let currentLetterIndex = 0;
+const WORD_POOL = [
+    "CAT", "DOG", "SUN", "RED", "BOX",
+    "RUN", "FUN", "HAT", "BAT", "CUP",
+    "CAR", "BUS", "SKY", "SEA", "MAP",
+    "KEY", "FOX", "PEN", "BED", "BIG",
+    "TOP", "WIN", "HOT", "ICE", "JAM",
+    "ANT", "OWL", "EGG", "ARM", "LEG",
+    "LIP", "NET", "POT", "RAT", "ZIP"
+];
+
+let words = [];
+let currentIndex = 0;
 let timeLeft = 20;
 let timerInterval = null;
+let isOwner = false;
 let gameActive = false;
+let audioContext = null;
 
-const gridContainer = document.getElementById("grid-container");
-const wordsList = document.getElementById("words-list");
-const timerEl = document.getElementById("timer");
-const progressEl = document.getElementById("progress");
-const currentWordEl = document.getElementById("current-word");
-const hiddenInput = document.getElementById("hidden-input");
-
-// LOCK SYSTEM
-
-function getRemainingTime() {
-  const lockUntil = Number(localStorage.getItem(LOCK_KEY) || 0);
-  return Math.max(0, lockUntil - Date.now());
-}
-
-function formatRemaining(ms) {
-  const hours = Math.floor(ms / 3600000);
-  const minutes = Math.floor((ms % 3600000) / 60000);
-  const seconds = Math.floor((ms % 60000) / 1000);
-
-  return `${hours}h ${minutes}m ${seconds}s`;
-}
-
-// SCREEN CONTROL
-
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => {
-    s.classList.remove("active");
-  });
-
-  document.getElementById(id).classList.add("active");
-}
-
-// RANDOM WORDS
+const wordElement = document.getElementById("word");
+const answerInput = document.getElementById("answer");
+const messageElement = document.getElementById("message");
+const timerElement = document.getElementById("timer");
+const progressElement = document.getElementById("progress");
+const wordListElement = document.getElementById("wordList");
 
 function getRandomWords() {
-  const shuffled = [...WORD_POOL];
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled.slice(0, 15);
+    const shuffled = [...WORD_POOL].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 15);
 }
 
-// CREATE GRID
+function getRemainingTime() {
+    const lockUntil = Number(localStorage.getItem(LOCK_KEY) || 0);
+    return Math.max(0, lockUntil - Date.now());
+}
 
-function createGrid() {
-  gridContainer.innerHTML = "";
+function formatTime(ms) {
+    const totalSeconds = Math.ceil(ms / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
 
-  WORDS.forEach((word, i) => {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.id = "row-" + i;
+    return [
+        String(hours).padStart(2, "0"),
+        String(minutes).padStart(2, "0"),
+        String(seconds).padStart(2, "0")
+    ].join(":");
+}
 
-    for (let j = 0; j < 3; j++) {
-      const square = document.createElement("span");
+function showLockStatus() {
+    const remaining = getRemainingTime();
 
-      square.className = "square";
-      square.id = `square-${i}-${j}`;
+    if (remaining > 0 && !isOwner) {
+        document.getElementById("gameScreen").style.display = "none";
+        document.getElementById("lockScreen").style.display = "block";
+        document.getElementById("lockTimer").textContent = formatTime(remaining);
+    } else {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("gameScreen").style.display = "block";
+    }
+}
 
-      row.appendChild(square);
+function updateLockTimer() {
+    if (isOwner) return;
+
+    const remaining = getRemainingTime();
+
+    if (remaining <= 0) {
+        localStorage.removeItem(LOCK_KEY);
+        showLockStatus();
+    } else {
+        document.getElementById("lockTimer").textContent = formatTime(remaining);
+    }
+}
+
+setInterval(updateLockTimer, 1000);
+showLockStatus();
+
+function ownerLogin() {
+    const password = prompt("Enter owner password:");
+
+    if (password === null) return;
+
+    if (password === OWNER_PASSWORD) {
+        isOwner = true;
+        alert("Owner access granted!");
+        showLockStatus();
+    } else {
+        alert("Wrong password!");
+    }
+}
+
+function prepareAudio() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+    if (AudioContextClass && !audioContext) {
+        audioContext = new AudioContextClass();
     }
 
-    gridContainer.appendChild(row);
-  });
+    if (audioContext && audioContext.state === "suspended") {
+        audioContext.resume();
+    }
 }
 
-// WORD LIST
+function playBeep() {
+    if (!audioContext) return;
 
-function renderWordsList() {
-  wordsList.innerHTML = "";
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
 
-  WORDS.forEach((word, i) => {
-    const span = document.createElement("span");
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
 
-    span.className = "word-item";
+    oscillator.type = "square";
+    oscillator.frequency.setValueAtTime(750, audioContext.currentTime);
+    oscillator.frequency.setValueAtTime(420, audioContext.currentTime + 0.18);
 
-    if (i === currentWordIndex) {
-      span.classList.add("active");
+    gain.gain.setValueAtTime(0.18, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.45
+    );
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.45);
+}
+
+function speak(text) {
+    if (!("speechSynthesis" in window)) {
+        messageElement.textContent = text;
+        return;
     }
 
-    if (i < currentWordIndex) {
-      span.classList.add("done");
-    }
+    window.speechSynthesis.cancel();
 
-    span.textContent = word;
-    wordsList.appendChild(span);
-  });
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    speech.rate = 0.9;
+    speechSynthesis.speak(speech);
 }
-
-function updateActiveRow() {
-  document.querySelectorAll(".row").forEach((row, i) => {
-    row.classList.toggle("active", i === currentWordIndex);
-  });
-}
-
-function updateCurrentWordDisplay() {
-  currentWordEl.textContent = WORDS[currentWordIndex] || "";
-}
-
-// START GAME
 
 function startGame() {
-  if (getRemainingTime() > 0) {
-    updateLockDisplay();
-    showScreen("landing");
-    return;
-  }
-
-  WORDS = getRandomWords();
-
-  createGrid();
-
-  currentWordIndex = 0;
-  currentLetterIndex = 0;
-  timeLeft = 20;
-  gameActive = true;
-
-  timerEl.textContent = timeLeft;
-  progressEl.textContent = "0 / 15";
-
-  renderWordsList();
-  updateActiveRow();
-  updateCurrentWordDisplay();
-
-  showScreen("game");
-
-  hiddenInput.value = "";
-  hiddenInput.focus();
-
-  clearInterval(timerInterval);
-
-  timerInterval = setInterval(() => {
-    timeLeft--;
-    timerEl.textContent = timeLeft;
-
-    if (timeLeft <= 0) {
-      loseGame();
-    }
-  }, 1000);
-}
-
-// CHECK LETTERS
-
-function handleChar(char) {
-  if (!gameActive) return;
-
-  char = char.toUpperCase();
-
-  const targetWord = WORDS[currentWordIndex];
-  const targetChar = targetWord[currentLetterIndex];
-
-  if (char === targetChar) {
-    const square = document.getElementById(
-      `square-${currentWordIndex}-${currentLetterIndex}`
-    );
-
-    square.textContent = char;
-    square.classList.add("filled");
-
-    currentLetterIndex++;
-
-    if (currentLetterIndex >= 3) {
-      currentWordIndex++;
-      currentLetterIndex = 0;
-
-      progressEl.textContent = `${currentWordIndex} / 15`;
-
-      if (currentWordIndex >= 15) {
-        winGame();
+    if (!isOwner && getRemainingTime() > 0) {
+        showLockStatus();
         return;
-      }
-
-      updateActiveRow();
-      renderWordsList();
-      updateCurrentWordDisplay();
     }
-  } else {
-    const square = document.getElementById(
-      `square-${currentWordIndex}-${currentLetterIndex}`
-    );
 
-    square.classList.add("wrong");
+    prepareAudio();
 
-    setTimeout(() => {
-      square.classList.remove("wrong");
-    }, 200);
-  }
+    clearInterval(timerInterval);
+    words = getRandomWords();
+    currentIndex = 0;
+    timeLeft = 20;
+    gameActive = true;
+
+    messageElement.textContent = "";
+    answerInput.disabled = false;
+    answerInput.value = "";
+    answerInput.focus();
+
+    document.getElementById("startButton").textContent = "RESTART GAME";
+
+    timerElement.textContent = timeLeft;
+    progressElement.textContent = "Words: 0 / 15";
+
+    wordListElement.innerHTML = words.map(
+        (word, index) =>
+            `<span class="word-chip" id="chip-${index}">${word}</span>`
+    ).join("");
+
+    showCurrentWord();
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerElement.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+            loseGame();
+        }
+    }, 1000);
 }
 
-// KEYBOARD INPUT
-
-hiddenInput.addEventListener("input", e => {
-  if (!gameActive) return;
-
-  const value = e.target.value;
-
-  if (value.length > 0) {
-    const char = value[value.length - 1];
-
-    e.target.value = "";
-
-    if (/^[a-zA-Z]$/.test(char)) {
-      handleChar(char);
+function showCurrentWord() {
+    if (currentIndex < words.length) {
+        wordElement.textContent = words[currentIndex];
     }
-  }
-});
+}
 
-document.getElementById("game").addEventListener("click", () => {
-  if (gameActive) hiddenInput.focus();
-});
+answerInput.addEventListener("input", function() {
+    if (!gameActive) return;
 
-// WIN
+    const typed = answerInput.value.trim().toUpperCase();
+
+    if (typed === words[currentIndex]) {
+        document.getElementById(`chip-${currentIndex}`).classList.add("done");
+
+        currentIndex++;
+        answerInput.value = "";
+
+        progressElement.textContent =
+            `Words: ${currentIndex} / ${words.length}`;
+
+        if (currentIndex >= words.length) {
+            winGame();
+        } else {
+            showCurrentWord();
+        }
+    }
+});
 
 function winGame() {
-  gameActive = false;
-  clearInterval(timerInterval);
+    gameActive = false;
+    clearInterval(timerInterval);
 
-  showScreen("end");
+    answerInput.disabled = true;
+    wordElement.textContent = "YOU WIN!";
+    messageElement.textContent = "Congratulations! You won!";
 
-  document.getElementById("end-title").textContent = "YOU WIN!";
-  document.getElementById("end-title").className = "win";
-
-  document.getElementById("end-sub").textContent =
-    "YOU COMPLETED ALL 15 WORDS. WELL DONE!";
-
-  document.getElementById("replay-btn").disabled = false;
-  document.getElementById("replay-btn").textContent = "PLAY AGAIN";
+    speak("Congratulations! You won!");
 }
-
-// LOSE
 
 function loseGame() {
-  if (!gameActive) return;
+    if (!gameActive) return;
 
-  gameActive = false;
-  clearInterval(timerInterval);
+    gameActive = false;
+    clearInterval(timerInterval);
 
-  const lockUntil = Date.now() + LOCK_DURATION;
+    answerInput.disabled = true;
+    wordElement.textContent = "YOU LOST!";
+    messageElement.textContent = "Warning! You lost!";
 
-  localStorage.setItem(LOCK_KEY, String(lockUntil));
+    playBeep();
+    speak("Warning! You lost!");
 
-  showScreen("end");
-
-  document.getElementById("end-title").textContent = "YOU LOSE!";
-  document.getElementById("end-title").className = "lose";
-
-  updateLockDisplay();
-}
-
-// UPDATE LOCK TIMER
-
-function updateLockDisplay() {
-  const remaining = getRemainingTime();
-
-  const msg = document.getElementById("permission-msg");
-  const startBtn = document.getElementById("start-btn");
-  const replayBtn = document.getElementById("replay-btn");
-  const endSub = document.getElementById("end-sub");
-
-  if (remaining > 0) {
-    const text = "GAME LOCKED · TIME LEFT: " + formatRemaining(remaining);
-
-    msg.textContent = text;
-
-    startBtn.disabled = true;
-    startBtn.textContent = "LOCKED";
-
-    replayBtn.disabled = true;
-    replayBtn.textContent = "GAME LOCKED";
-
-    if (document.getElementById("end").classList.contains("active")) {
-      endSub.textContent = text;
+    if (!isOwner) {
+        const lockUntil = Date.now() + LOCK_DURATION;
+        localStorage.setItem(LOCK_KEY, String(lockUntil));
     }
 
-  } else {
-    msg.textContent = "";
-
-    startBtn.disabled = false;
-    startBtn.textContent = "START GAME";
-
-    replayBtn.disabled = false;
-    replayBtn.textContent = "PLAY AGAIN";
-
-    if (document.getElementById("end").classList.contains("active")) {
-      endSub.textContent = "TIME IS UP! YOU CAN PLAY AGAIN.";
-    }
-  }
+    showLockStatus();
 }
 
-// BUTTONS
-
-document.getElementById("start-btn").addEventListener("click", startGame);
-
-document.getElementById("replay-btn").addEventListener("click", startGame);
-
-// UPDATE TIMER EVERY SECOND
-
-setInterval(updateLockDisplay, 1000);
-
-document.addEventListener("visibilitychange", updateLockDisplay);
-window.addEventListener("pageshow", updateLockDisplay);
-window.addEventListener("focus", updateLockDisplay);
-
-// INITIAL CHECK
-
-updateLockDisplay();
-
+window.addEventListener("pageshow", showLockStatus);
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) showLockStatus();
+});
 </script>
 </body>
 </html>
